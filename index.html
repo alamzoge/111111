@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Liquid Heart</title>
+    <style>
+        /* --- CSS VARIABLES (Dark Mode is now DEFAULT in :root) --- */
+        :root {
+            /* Dark Mode Colors (Default) */
+            --primary: #ff80ab;
+            --primary-soft: rgba(255, 128, 171, 0.25);
+            --accent: #e91e63;
+            --text: #ffe6f0;
+            --text-light: #d9adb8;
+            /* Glassmorphism Dark Style */
+            --glass-bg: rgba(40, 5, 20, 0.6);
+            --glass-border: rgba(255, 128, 171, 0.15);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+            --bg-gradient: linear-gradient(135deg, #1a0509, #360b18, #0f0204);
+            
+            /* Sizing */
+            --container-width: 90%;
+        }
+
+        /* Light Mode Override */
+        [data-theme="light"] {
+            --primary: #d81b60;
+            --primary-soft: rgba(216, 27, 96, 0.2);
+            --accent: #ff80ab;
+            --text: #4a001c;
+            --text-light: #7a3e52;
+            /* Glassmorphism Light Style */
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-shadow: 0 8px 32px 0 rgba(216, 27, 96, 0.2);
+            --bg-gradient: linear-gradient(135deg, #ffdee9, #ffeef5, #ffdee9);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            padding-bottom: 60px;
+            transition: color 0.5s ease;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Glass Style --- */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        /* --- Header --- */
+        header {
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 900px;
+            z-index: 10;
+        }
+
+        .brand { font-weight: 800; font-size: 1.2rem; color: var(--primary); letter-spacing: -0.5px; }
+        
+        .theme-toggle {
+            background: var(--glass-bg);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        /* --- Main Container --- */
+        .main-container {
+            text-align: center;
+            width: 94%; /* Wider on mobile */
+            max-width: 650px;
+            margin-top: 20px;
+            padding: 30px 20px; /* Less padding for mobile */
+        }
+
+        h1 { 
+            font-size: 2.2rem; /* Smaller for mobile default */
+            color: var(--primary); 
+            margin-bottom: 10px; 
+            font-weight: 800; 
+            line-height: 1.2;
+        }
+        
+        p.subtitle { 
+            font-size: 1rem; 
+            color: var(--text-light); 
+            margin-bottom: 25px; 
+            line-height: 1.5; 
+        }
+
+        /* --- Input Section --- */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 30px;
+            transition: all 0.5s ease;
+        }
+        
+        .input-wrapper.finished {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+            height: 0; margin: 0; /* Collapse space */
+        }
+
+        input.glass-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1.1rem; /* 16px+ prevents zoom on iOS */
+            outline: none;
+            color: var(--text);
+            transition: all 0.3s ease;
+            background: rgba(0,0,0,0.1); /* Slight darken for input contrast */
+        }
+        
+        [data-theme="light"] input.glass-input { background: rgba(255,255,255,0.4); }
+
+        input.glass-input:focus { box-shadow: 0 0 0 3px var(--primary-soft); border-color: var(--primary); }
+
+        button.unlock-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 10px 20px;
+            background: var(--primary);
+            color: #fff; /* Always white text on button */
+            border: none;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .error-msg {
+            color: var(--primary);
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            min-height: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        /* --- Progress Bar --- */
+        .progress-container { margin-bottom: 30px; }
+        .progress-bg {
+            width: 100%; height: 10px;
+            background: var(--glass-border);
+            border-radius: 5px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: var(--primary);
+            width: 0%; transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .counter-text { margin-top: 8px; font-size: 0.85rem; font-weight: 700; color: var(--primary); letter-spacing: 0.5px; opacity: 0.8;}
+
+        /* --- Cards Grid --- */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 94%; 
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .card {
+            padding: 20px; /* Reduced padding */
+            text-align: left;
+            opacity: 0;
+            animation: elasticPop 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes elasticPop {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .card h3 { color: var(--primary); margin-bottom: 8px; font-size: 1.2rem; }
+        .card p { line-height: 1.5; font-size: 1rem; color: var(--text); }
+
+        /* --- FINAL MESSAGE --- */
+        .final-message-container {
+            display: none;
+            width: 94%;
+            max-width: 850px;
+            margin: 40px auto 20px;
+            padding: 30px 20px;
+            text-align: center;
+            background: var(--glass-bg);
+            border: 1px solid var(--primary);
+            animation: slowFadeIn 1.5s ease forwards;
+        }
+        
+        @keyframes slowFadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .final-message-container h2 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .final-message-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: var(--text);
+        }
+        
+        .heart-beat { display: inline-block; animation: heartbeat 1.5s infinite; color: var(--primary);}
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+        /* --- Desktop Enhancements --- */
+        @media(min-width: 768px) {
+            .grid { grid-template-columns: 1fr 1fr; gap: 25px; }
+            h1 { font-size: 3rem; }
+            .main-container { padding: 40px; }
+            .card { padding: 30px; }
+            .final-message-container { padding: 50px; }
+            .final-message-container h2 { font-size: 3rem; }
+            .final-message-text { font-size: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">Liquid Love <span class="heart-beat">♥</span></div>
+        <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀️ Day Mode</button>
+    </header>
+
+    <div class="main-container glass">
+        <h1>My Dearest</h1>
+        <p class="subtitle">The passwords to my soul are the names I call you. Speak them to unlock the pieces of my heart.</p>
+
+        <div class="progress-container">
+            <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="counter-text" id="counterText">Collecting pieces: 0 / 23</div>
+        </div>
+
+        <div class="input-wrapper" id="inputWrapper">
+            <input type="text" class="glass-input glass" id="passInput" placeholder="Whisper a secret word..." autocomplete="off" onkeydown="if(event.key === 'Enter') unlockSecret()">
+            <button class="unlock-btn" onclick="unlockSecret()">Unlock</button>
+            <div class="error-msg" id="errorMsg"></div>
+        </div>
+    </div>
+
+    <div class="grid" id="cardGrid">
+        </div>
+
+    <div class="glass final-message-container" id="finalContainer">
+        <h2>You Are My Everything</h2>
+        <div class="final-message-text">
+            My darling, you have unlocked every corner of my heart. You didn't just find the words; you *are* the definition of every beautiful thing in my world. <br><br>
+            I want you to know that my love for you is not just a feeling; it is the absolute truth of my existence. You are incredibly special, a rare gem that shines brighter than anything else in my life. Every day I wake up grateful that you are mine. You are my partner, my peace, my wildest passion, and my deepest comfort. Thank you for being exactly who you are. I love you endlessly. <span class="heart-beat">❤️❤️❤️</span>
+        </div>
+    </div>
+
+
+    <script>
+        // --- DATA SECTION ---
+        const secrets = {
+            "rohi": { title: "Rohi (My Soul)", text: "You are the essence of my being. Without you, I am just a body without a spirit." },
+            "my princess": { title: "My Princess", text: "You rule my heart completely. I vow to treat you with the reverence of royalty every single day." },
+            "my strawberry cake": { title: "My Strawberry Cake", text: "Sweet, delicious, and impossible to resist. You make life taste like sugar and joy." },
+            "dody": { title: "Dody", text: "A sound of comfort and home. It sounds like a rhythmic heartbeat meant only for us." },
+            "my love": { title: "My Love", text: "Two simple words that encompass the entire universe. The beginning and end of every feeling." },
+            "my heart": { title: "My Heart", text: "It beats inside my chest, but it belongs to you. You keep it rhythmic and alive." },
+            "my everything": { title: "My Everything", text: "Look around at the world; nothing matters but you. My morning sun and evening star." },
+            "mama": { title: "Mama", text: "In your arms, I feel the deep safety of a child and the intense passion of a man." },
+            "cutie pie": { title: "Cutie Pie", text: "You are aggressively adorable and it drives me crazy. I just want to squeeze you!" },
+            "honey": { title: "Honey", text: "Golden, warm, and sweet. You heal my wounds and make bitter things easier to swallow." },
+            "my wife": { title: "My Wife", text: "My promise. My future. My certainty. I see the woman I will grow old with." },
+            "my family": { title: "My Family", text: "You are my tribe. Where you are, that is where I belong entirely." },
+            "my house": { title: "My House", text: "The world is cold, but you are my shelter. The only place that feels safe." },
+            "my angel": { title: "My Angel", text: "Your kindness and beauty are too pure for this earth. You save me every day." },
+            "baby": { title: "Baby", text: "My little one to protect, to hold, to spoil. I will always hold you tight." },
+            "hyati": { title: "Hyati (My Life)", text: "Life before you was just existing. Life with you is truly living." },
+            "albi": { title: "Albi (My Heart)", text: "In every language, the meaning remains: You are the core. You are the pulse." },
+            
+            // --- EDIT YOUR PRIVATE WORDS BELOW ---
+            "my bitch": { title: "My Bitch", text: " love you, my filthy bitch, and I love your endless filth" },
+            "my pussy": { title: "My Pussy", text: "Your pink pussy is only mine, it's place only on my dick" },
+            "sharmoty": { title: "Sharmoty", text: "Ohhhh sharmoty, I fall on love with all your body cos omek" },
+            "hemarty": { title: "Hemarty", text: "you are just a stupid, beautiful donkey, and I love you very much" },
+            "my servant": { title: "My Servant", text: "I love you, my filthy slave, and I love it when you shake your body for me , ahba 🥵" },
+            "my witch": { title: "My Witch", text: "You have cast a spell on me that I never want to break. I am under your control." }
+        };
+
+        // --- LOGIC ---
+        const unlockedSecrets = new Set();
+        const totalSecrets = Object.keys(secrets).length;
+        
+        const progressFill = document.getElementById('progressFill');
+        const counterText = document.getElementById('counterText');
+        const cardGrid = document.getElementById('cardGrid');
+        const errorMsg = document.getElementById('errorMsg');
+        const passInput = document.getElementById('passInput');
+        const inputWrapper = document.getElementById('inputWrapper');
+        const finalContainer = document.getElementById('finalContainer');
+        const themeBtn = document.getElementById('themeBtn');
+
+        counterText.innerText = `Collecting pieces: 0 / ${totalSecrets}`;
+
+        function unlockSecret() {
+            const input = passInput.value.toLowerCase().trim();
+            errorMsg.style.opacity = '0';
+
+            if (secrets[input]) {
+                if (unlockedSecrets.has(input)) {
+                    showError("You already have this piece of my heart! ❤️");
+                    return;
+                }
+                
+                unlockedSecrets.add(input);
+                createCard(secrets[input]);
+                updateProgress();
+                passInput.value = "";
+                // Remove focus to hide keyboard on mobile if you want, but better to keep it for rapid typing
+                // passInput.blur(); 
+            } else {
+                showError("Hmmm, that's not the magic word today.");
+                shakeInput();
+            }
+        }
+
+        function showError(msg) {
+            errorMsg.innerText = msg;
+            errorMsg.style.opacity = '1';
+        }
+
+        function createCard(data) {
+            const div = document.createElement('div');
+            div.className = 'card glass'; 
+            div.innerHTML = `<h3>${data.title}</h3><p>${data.text}</p>`;
+            cardGrid.insertBefore(div, cardGrid.firstChild);
+        }
+
+        function updateProgress() {
+            const count = unlockedSecrets.size;
+            const percentage = (count / totalSecrets) * 100;
+            progressFill.style.width = percentage + "%";
+            counterText.innerText = `Collecting pieces: ${count} / ${totalSecrets}`;
+            
+            if (count === totalSecrets) {
+               triggerFinalState();
+            }
+        }
+
+        function triggerFinalState() {
+            counterText.innerText = "HEART COMPLETELY UNLOCKED ❤️";
+            inputWrapper.classList.add('finished');
+            
+            setTimeout(() => {
+                finalContainer.style.display = "block";
+                finalContainer.scrollIntoView({ behavior: 'smooth' });
+            }, 800);
+        }
+
+        function shakeInput() {
+            passInput.style.transform = "translateX(10px)";
+            setTimeout(() => { passInput.style.transform = "translateX(-10px)";
+                setTimeout(() => { passInput.style.transform = "translateX(0)"; }, 100);
+            }, 100);
+        }
+
+        // Logic flipped: Default is Dark (no attribute), Button adds 'light'
+        function toggleTheme() {
+            const body = document.body;
+            if (body.getAttribute('data-theme') === 'light') {
+                body.removeAttribute('data-theme');
+                themeBtn.innerText = "☀️ Day Mode";
+            } else {
+                body.setAttribute('data-theme', 'light');
+                themeBtn.innerText = "🌙 Night Mode";
+            }
+        }
+    </script>
+</body>
+</html>
